@@ -4,7 +4,7 @@ services:
   reel-inbox:
     # Built and pushed by .github/workflows/docker.yml on each release tag.
     # Update with: docker compose pull && docker compose up -d
-    image: ${REEL_INBOX_IMAGE:-nabos/reel-inbox:latest}
+    image: ${REEL_INBOX_IMAGE:-4gjr3z1t/reel-inbox:latest}
     container_name: reel-inbox
     restart: unless-stopped
     env_file: .env
