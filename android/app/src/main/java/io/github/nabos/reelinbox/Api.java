@@ -116,6 +116,16 @@ final class Api {
         }
     }
 
+    /** A short, human explanation of a network failure. */
+    static String explain(Exception e) {
+        if (e instanceof java.net.UnknownHostException) return "no network or unknown server";
+        if (e instanceof java.net.SocketTimeoutException) return "server too slow to answer";
+        if (e instanceof java.net.ConnectException) return "server unreachable";
+        if (e instanceof javax.net.ssl.SSLException) return "secure connection failed (wrong address?)";
+        String m = e.getMessage();
+        return m == null ? e.getClass().getSimpleName() : m;
+    }
+
     private static String enc(String s) {
         return URLEncoder.encode(s, StandardCharsets.UTF_8);
     }

@@ -33,13 +33,17 @@ public class SettingsActivity extends Activity {
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(pad, pad * 2, pad, pad);
-        // Draw below the status bar on Android 15's edge-to-edge layout.
-        col.setFitsSystemWindows(true);
+        // Android 15+ draws apps edge to edge: pad by the real status/navigation
+        // bar sizes so nothing hides under them.
+        col.setOnApplyWindowInsetsListener((v, insets) -> {
+            v.setPadding(pad, insets.getSystemWindowInsetTop() + pad,
+                         pad, insets.getSystemWindowInsetBottom() + pad);
+            return insets;
+        });
 
         TextView title = new TextView(this);
         title.setText("Reel Inbox");
-        title.setTextSize(24);
+        title.setTextSize(26);
         col.addView(title);
 
         TextView hint = new TextView(this);
@@ -101,6 +105,7 @@ public class SettingsActivity extends Activity {
         io.execute(() -> {
             StringBuilder out = new StringBuilder();
             try {
+                Outbox.flush(this);   // opening the app is a good moment to retry
                 Api.Reply h = api.health();
                 if (!h.ok()) throw new Exception("server answered " + h.code);
                 List<String> folders = api.folders();   // also checks the token
@@ -124,10 +129,13 @@ public class SettingsActivity extends Activity {
                 }
             } catch (java.io.IOException e) {
                 String m = String.valueOf(e.getMessage());
-                out.append(m.contains("401") ? "✗ Wrong token" : "✗ " + m);
+                out.append(m.contains("401") ? "✗ Wrong token" : "✗ " + Api.explain(e));
             } catch (Exception e) {
-                out.append("✗ ").append(e.getMessage());
+                out.append("✗ ").append(Api.explain(e));
             }
+            int waiting = Outbox.size(this);
+            if (waiting > 0)
+                out.insert(0, "⏳ " + waiting + " share(s) waiting to be sent\n\n");
             ui.post(() -> status.setText(out.toString()));
         });
     }

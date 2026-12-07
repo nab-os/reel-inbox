@@ -111,9 +111,18 @@ public class ShareActivity extends Activity {
             String msg;
             try {
                 Api.Reply r = api.share(shared, folder);
-                msg = r.ok() ? r.body : "Server said " + r.code + ": " + r.body;
-            } catch (Exception e) {
-                msg = "Couldn't reach the server: " + e.getMessage();
+                if (r.ok()) {
+                    msg = r.body;
+                } else if (r.code >= 500) {
+                    Outbox.add(this, shared, folder);
+                    msg = "Server error; will retry later";
+                } else {
+                    msg = r.code == 401 ? "Wrong token: check the app's settings"
+                                        : "Server said " + r.code + ": " + r.body;
+                }
+            } catch (java.io.IOException e) {
+                Outbox.add(this, shared, folder);
+                msg = "Will retry: " + Api.explain(e);   // toasts show 2 lines at most
             }
             final String m = msg;
             ui.post(() -> { toast(m); finish(); });
