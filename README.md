@@ -4,7 +4,7 @@ Share a reel from your phone; your server downloads it, transcribes it with Whis
 and files it in Nextcloud where it can be browsed and searched.
 
 ```
-Android Share ─► HTTP Shortcuts ─► POST https://reels.glargh.fr/share {link, folder}
+Android Share ─► Reel Inbox app ─► POST https://reels.glargh.fr/share {link, folder}
                                          │  (queued in SQLite, one job at a time)
                                          ▼
                  gallery-dl (Instagram) / yt-dlp (TikTok, YouTube, …)
@@ -59,7 +59,7 @@ docker compose up -d --build
   occ files_fulltextsearch:configure '{"files_local":"1"}'
   occ fulltextsearch:index          # first full index; afterwards Nextcloud's cron keeps it up to date
   ```
-- **Phone:** see [android/HTTP-Shortcuts.md](android/HTTP-Shortcuts.md).
+- **Phone:** install the Reel Inbox app with Obtainium, see [android/README.md](android/README.md).
 
 ## Notes
 

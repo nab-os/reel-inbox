@@ -1,0 +1,47 @@
+# Push a tag like v0.2.0 -> signed APK attached to a GitHub Release (what Obtainium tracks).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Version from tag
+        run: |
+          v="${GITHUB_REF_NAME#v}"                    # v1.2.3 -> 1.2.3
+          IFS=. read -r major minor patch <<< "${v%%-*}"
+          echo "VERSION_NAME=$v" >> "$GITHUB_ENV"
+          # 1.2.3 -> 10203: always grows with the version, as Android requires
+          echo "VERSION_CODE=$((major * 10000 + minor * 100 + ${patch:-0}))" >> "$GITHUB_ENV"
+      - name: Signing key
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Build signed APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "reel-inbox-$VERSION_NAME.apk"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "reel-inbox-$VERSION_NAME.apk" \
+            --title "Reel Inbox $VERSION_NAME" --generate-notes
