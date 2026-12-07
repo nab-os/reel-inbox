@@ -1,0 +1,4 @@
+*
+!reel_inbox
+!deploy/entrypoint.sh
+**/__pycache__

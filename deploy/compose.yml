@@ -1,0 +1,36 @@
+# glargh: /storage/containers/reels/compose.yml
+# The receiver plus the Elasticsearch that Nextcloud's full-text search uses.
+services:
+  reel-inbox:
+    build: ./src
+    image: reel-inbox:latest
+    container_name: reel-inbox
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8095:8095"            # proxied by nginx as https://reels.glargh.fr
+    volumes:
+      - ./data:/data           # queue, Whisper model, cookies.txt, scratch space
+    devices:
+      - /dev/dri:/dev/dri      # RX 580 for whisper.cpp (Vulkan)
+    group_add:
+      - "105"                  # host 'render' group (getent group render)
+    mem_limit: 1500m
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.3
+    container_name: elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false    # only reachable on the docker network below
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - ./elasticsearch:/usr/share/elasticsearch/data
+    networks: [default, nextcloud]
+    mem_limit: 1200m
+
+networks:
+  nextcloud:                   # so Nextcloud reaches http://elasticsearch:9200
+    external: true
+    name: nextcloud_default
