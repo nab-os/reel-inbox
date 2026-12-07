@@ -24,11 +24,11 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false    # only reachable on the docker network below
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m   # a few thousand notes is a tiny index; glargh is short on RAM
     volumes:
       - ./elasticsearch:/usr/share/elasticsearch/data
     networks: [default, nextcloud]
-    mem_limit: 1200m
+    mem_limit: 768m
 
 networks:
   nextcloud:                   # so Nextcloud reaches http://elasticsearch:9200
