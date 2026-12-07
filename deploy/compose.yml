@@ -2,8 +2,9 @@
 # The receiver plus the Elasticsearch that Nextcloud's full-text search uses.
 services:
   reel-inbox:
-    build: ./src
-    image: reel-inbox:latest
+    # Built and pushed by .github/workflows/docker.yml on each release tag.
+    # Update with: docker compose pull && docker compose up -d
+    image: ${REEL_INBOX_IMAGE:-DOCKERHUB_NAMESPACE/reel-inbox:latest}
     container_name: reel-inbox
     restart: unless-stopped
     env_file: .env

@@ -68,6 +68,8 @@ public class ShareActivity extends Activity {
     }
 
     private void pickFolder(List<String> folders) {
+        folders = new ArrayList<>(folders);
+        if (!folders.contains("Inbox")) folders.add(0, "Inbox");   // the server's default
         List<String> items = new ArrayList<>();
         String last = Api.prefs(this).getString(Api.KEY_LAST_FOLDER, null);
         if (last != null && folders.contains(last)) items.add(last);   // last used first

@@ -37,13 +37,19 @@ re-queues it.
 
 ## Deploy (glargh)
 
+The image is built by CI and published on Docker Hub (`.github/workflows/docker.yml`), so
+the server only needs the compose file and `.env`:
+
 ```
 mkdir -p /storage/containers/reels && cd /storage/containers/reels
-git clone <this repo> src            # or rsync it
-cp src/deploy/compose.yml . && cp src/deploy/.env.example .env && chmod 600 .env   # fill it in
-mkdir -p data elasticsearch && sudo chown 1000:1000 elasticsearch
-docker compose up -d --build
+curl -fLO https://raw.githubusercontent.com/nab-os/reel-inbox/main/deploy/compose.yml
+curl -fL -o .env https://raw.githubusercontent.com/nab-os/reel-inbox/main/deploy/.env.example
+chmod 600 .env                       # fill it in
+mkdir -p data elasticsearch          # owned by uid 1000
+docker compose up -d
 ```
+
+Update to the latest release: `docker compose pull && docker compose up -d`.
 
 - **Instagram login:** on a machine where you're logged in to Instagram in Firefox, export
   only Instagram's cookies and copy them over (refresh when Instagram logs you out):
@@ -67,3 +73,5 @@ docker compose up -d --build
   French but needs ~1.5 GB of RAM/VRAM.
 - gallery-dl and yt-dlp are updated at each container start (`AUTO_UPDATE=1`), since sites break them often.
 - Tests: `python3 -m unittest discover -s tests` (needs `requests`).
+- Releases: pushing a `vX.Y.Z` tag builds the signed Android APK (GitHub release, for
+  Obtainium) and the server image (Docker Hub) in one go.

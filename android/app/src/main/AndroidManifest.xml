@@ -29,6 +29,7 @@
         <activity
             android:name=".ShareActivity"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:exported="true"
             android:label="@string/share_label"
             android:noHistory="true"
