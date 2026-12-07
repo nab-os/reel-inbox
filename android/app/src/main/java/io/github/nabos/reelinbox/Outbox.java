@@ -76,8 +76,9 @@ public class Outbox extends JobService {
             }
             try {
                 Api.Reply r = api.share(next.optString("text"), next.optString("folder"));
-                // 5xx: server trouble, keep it. 2xx/4xx: done, or will never work as is.
-                if (r.code >= 500) return false;
+                // 5xx: server trouble; 401: wrong token, fixable in settings. Keep both.
+                // Other 2xx/4xx: done, or will never work as is.
+                if (r.code >= 500 || r.code == 401) return false;
             } catch (IOException e) {
                 return false;
             }
